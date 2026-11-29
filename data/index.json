@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedOn": "2026-11-22",
+ "generatedOn": "2026-11-29",
  "source": "https://lawcommission.gov.np",
  "types": [
   {
@@ -11758,14 +11758,14 @@
    "categoryId": "v16",
    "yearBs": 2078,
    "status": "pdf",
-   "pdfUrl": "https://github.com/dev-kiranpoudel/nepal-kanun/releases/download/pdfs-v1/lc-12765.pdf",
-   "officialPdfUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1.%20%E0%A4%AC%E0%A4%BE%E0%A4%B2%E0%A4%AC%E0%A4%BE%E0%A4%B2%E0%A4%BF%E0%A4%95%E0%A4%BE%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AC%E0%A4%A8%E0%A5%8D%E0%A4%A7%E0%A5%80%20%E0%A4%A8%E0%A4%BF%E0%A4%AF%E0%A4%AE%E0%A4%BE%E0%A4%B5%E0%A4%B2%E0%A5%80%2C%20%E0%A5%A8%E0%A5%A6%E0%A5%AD%E0%A5%AE%20(%E0%A4%9C%E0%A4%BE%E0%A4%B0%E0%A5%80%20%E0%A4%B9%E0%A5%81%E0%A4%81%E0%A4%A6%E0%A4%BE%E0%A4%95%E0%A5%8B)%20(1)_ph2sqwm.pdf",
-   "pdfBytes": 1395951,
+   "pdfUrl": "https://github.com/dev-kiranpoudel/nepal-kanun/releases/download/pdfs-v1/lc-12765_3c9adc78.pdf",
+   "officialPdfUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1.%20%E0%A4%AC%E0%A4%BE%E0%A4%B2%E0%A4%AC%E0%A4%BE%E0%A4%B2%E0%A4%BF%E0%A4%95%E0%A4%BE%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AC%E0%A4%A8%E0%A5%8D%E0%A4%A7%E0%A5%80%20%E0%A4%A8%E0%A4%BF%E0%A4%AF%E0%A4%AE%E0%A4%BE%E0%A4%B5%E0%A4%B2%E0%A5%80%2C%20%E0%A5%A8%E0%A5%A6%E0%A5%AD%E0%A5%AE%20(%E0%A4%9C%E0%A4%BE%E0%A4%B0%E0%A5%80%20%E0%A4%B9%E0%A5%81%E0%A4%81%E0%A4%A6%E0%A4%BE%E0%A4%95%E0%A5%8B)%20(1)_jue8qjk.pdf",
+   "pdfBytes": 1202510,
    "sourceUrl": "https://lawcommission.gov.np/content/12765/12765-children-regulation-2078/",
    "publishedOnBs": "2079-02-05",
    "textPath": null,
    "textUrl": null,
-   "amendedUpToBs": "2083-02-11",
+   "amendedUpToBs": "2083-06-29",
    "version": 1
   },
   {
