@@ -90,6 +90,7 @@ def pdf_lines(law_id):
     pdf = ROOT / "work" / law_id / "law.pdf"
     if not pdf.exists():
         law = next(l for l in json.loads((ROOT / "data" / "index.json").read_text())["laws"] if l["id"] == law_id)
+        pdf.parent.mkdir(parents=True, exist_ok=True)
         pdf.write_bytes(urllib.request.urlopen(law["pdfUrl"], timeout=120).read())
     doc = pdfium.PdfDocument(str(pdf))
     lines = []
