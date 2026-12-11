@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEV = "०१२३४५६७८९"
 TO_DEV = str.maketrans("0123456789", DEV)
 NUM = f"[{DEV}]+"
-SEC_TITLE = re.compile(rf"^दफा\s*({NUM})\s*\(?([क-ह]?)\)?\s*[:ःঃ।.]?\s*(.*)")
+SEC_TITLE = re.compile(rf"^दफा\s*({NUM})\s*\(?((?:[क-ह](?:[०-९]+[क-ह]?)?)?)\)?\s*[:ःঃ।.]?\s*(.*)")
 LENGTH_SLACK = 0.15
 AMEND_MARK = re.compile("[\ue000-\uf8ff¥]")  # the PDF marks amended text with symbol-font glyphs
 # Older PDFs (Civil Code) set the body in the Preeti font: ASCII in the text layer, "-!_" for "(१)".
