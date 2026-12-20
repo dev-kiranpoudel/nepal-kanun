@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedOn": "2026-12-13",
+ "generatedOn": "2026-12-20",
  "source": "https://lawcommission.gov.np",
  "types": [
   {
@@ -12363,6 +12363,24 @@
    "version": 1
   },
   {
+   "id": "lc-13648",
+   "titleNe": "वन तथा वातावरण सम्बन्धी केही नेपाल ऐनलाई संशोधन गर्ने अध्यादेश, २०८३",
+   "titleEn": null,
+   "type": "ordinance",
+   "categoryId": null,
+   "yearBs": 2083,
+   "status": "pdf",
+   "pdfUrl": "https://github.com/dev-kiranpoudel/nepal-kanun/releases/download/pdfs-v1/lc-13648_73071b27.pdf",
+   "officialPdfUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B5%E0%A4%A8%20%E0%A4%A4%E0%A4%A5%E0%A4%BE%20%E0%A4%B5%E0%A4%BE%E0%A4%A4%E0%A4%BE%E0%A4%B5%E0%A4%B0%E0%A4%A3%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AC%E0%A4%A8%E0%A5%8D%E0%A4%A7%E0%A5%80%20%E0%A4%95%E0%A5%87%E0%A4%B9%E0%A5%80%20%E0%A4%A8%E0%A5%87%E0%A4%AA%E0%A4%BE%E0%A4%B2%20%E0%A4%90%E0%A4%A8%2C%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A9_5xziwlo.pdf",
+   "pdfBytes": 1467390,
+   "sourceUrl": "https://lawcommission.gov.np/content/13648/certain-nepal-acts-on-forests-and-environment-/",
+   "publishedOnBs": "2083-09-01",
+   "textPath": null,
+   "textUrl": null,
+   "amendedUpToBs": null,
+   "version": 1
+  },
+  {
    "id": "lc-13645",
    "titleNe": "अर्थ सम्बन्धी केही नेपाल ऐनलाई संशोधन गर्ने अध्यादेश, २०८३",
    "titleEn": null,
@@ -12568,9 +12586,9 @@
    "categoryId": null,
    "yearBs": 2083,
    "status": "pdf",
-   "pdfUrl": "https://github.com/dev-kiranpoudel/nepal-kanun/releases/download/pdfs-v1/lc-13632.pdf",
-   "officialPdfUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Final%20A5%E0%A4%B5%E0%A4%BF%E0%A4%AA%E0%A4%A6%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AC%E0%A4%A8%E0%A5%8D%E0%A4%A7%E0%A5%80%20%E0%A4%95%E0%A5%87%20%E0%A4%A8%E0%A5%87%20%E0%A4%B8%E0%A4%82%20%E0%A4%B5%E0%A4%BF%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A9%E0%A5%A4%E0%A5%AC%E0%A5%A4%E0%A5%A8%E0%A5%A7A5)_lz7ed2i.pdf",
-   "pdfBytes": 259013,
+   "pdfUrl": "https://github.com/dev-kiranpoudel/nepal-kanun/releases/download/pdfs-v1/lc-13632_6135a947.pdf",
+   "officialPdfUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B5%E0%A4%BF%E0%A4%AA%E0%A4%A6%E0%A5%8D%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AC%E0%A4%A8%E0%A5%8D%E0%A4%A7%E0%A5%80%20%E0%A4%95%E0%A5%87%E0%A4%B9%E0%A5%80%20%E0%A4%A8%E0%A5%87%E0%A4%AA%E0%A4%BE%E0%A4%B2%20%E0%A4%90%E0%A4%A8%E0%A4%B2%E0%A4%BE%E0%A4%88%20%E0%A4%B8%E0%A4%82%E0%A4%B6%E0%A5%8B%E0%A4%A7%E0%A4%A8%20%E0%A4%97%E0%A4%B0%E0%A5%8D%E0%A4%A8%E0%A5%87%20%E0%A4%85%E0%A4%A7%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%A6%E0%A5%87%E0%A4%B6%2C%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A9_u0r5r6c.pdf",
+   "pdfBytes": 258292,
    "sourceUrl": "https://lawcommission.gov.np/content/13632/ordinance--2083-to-amend-certain-laws-of/",
    "publishedOnBs": "2083-06-30",
    "textPath": null,
