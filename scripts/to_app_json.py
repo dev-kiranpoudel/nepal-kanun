@@ -11,6 +11,12 @@ English: if work/<law-id>/en.json exists (from merge_english.py), the English fi
 and the file records englishSource and nonOfficialEnglish (sections whose English is updated or
 AI-translated). Otherwise the English fields mirror the Nepali: Sambidhan's reader has no fallback.
 
+Notes: a section's "notes" are the PDF's footnotes on added, changed or removed words, which the app shows
+behind an icon: {"text": the exact words, "kind": "added" | "changed" | "removed" | "info", "note": the footnote}.
+For removed words "text" ends with the dots that stand for them. "before" gives the words just before
+"text" where it occurs more than once. "title": true means the footnote is on the section's title,
+with "whole" for all of the section.
+
 Usage: python3 scripts/to_app_json.py <law-id>
 """
 import json
@@ -64,6 +70,14 @@ def build(tree, fixes, en=None):
             fix = {"text": fix}
         title, text = fix.get("title", title), fix.get("text", n["text"])
         out = {"title": f"{num}. {title}", "description": body(text)}
+        if n.get("notes"):
+            for note in n["notes"]:
+                source = out["title"] if note.get("title") else out["description"]
+                words = note.get("before", "") + note["text"]
+                assert not words or source.count(words) == 1, f"दफा {num}: note text must occur once: {words}"
+                assert note["kind"] != "removed" or note.get("whole") or words.endswith("."), f"दफा {num}: a removed note must end with the dots: {words}"
+                assert "to" not in note or note["to"] in source.split(words)[1], f"दफा {num}: \"to\" must come after the note text"
+            out["notes"] = n["notes"]
         e = en and en["sections"].get(num)
         if e:
             from english_sources import en_num
@@ -118,7 +132,8 @@ def build(tree, fixes, en=None):
                      "englishTitle": p.get("numberEn", p["number"]), "englishDescription": p.get("nameEn", p["name"])})
         detail.append({"id": i, "list": [
             {"id": j, "title": s["title"], "description": s["description"],
-             "englishTitle": s.get("titleEn", s["title"]), "englishDescription": s.get("descEn", s["description"])}
+             "englishTitle": s.get("titleEn", s["title"]), "englishDescription": s.get("descEn", s["description"]),
+             **({"notes": s["notes"]} if "notes" in s else {})}
             for j, s in enumerate(p["sections"], 1)]})
     out = {"homeList": home, "detailList": detail}
     if en:
