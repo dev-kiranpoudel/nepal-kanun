@@ -25,6 +25,7 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parent
 RAW = SCRIPTS / "raw.json"
 MIRRORED = SCRIPTS / "mirrored.json"
+OFFICIAL = SCRIPTS / "official_laws.json"
 REPO = "dev-kiranpoudel/nepal-kanun"
 TAG = "pdfs-v1"
 
@@ -37,6 +38,12 @@ def asset_name(law_id, official_url):
 def asset_of(law_id, entry):
     # The first 731 copies (2026-11-07/08) were uploaded as <law id>.pdf.
     return entry.get("asset", f"{law_id}.pdf")
+
+
+def in_use(mirrored, official):
+    """Release file names the index still links to."""
+    # Laws added by hand are uploaded by hand too, so mirrored.json does not list them.
+    return {asset_of(i, e) for i, e in mirrored.items()} | {law["pdfUrl"].rsplit("/", 1)[-1] for law in official}
 
 
 def pending(raw, mirrored):
@@ -79,6 +86,7 @@ def self_check():
     assert a == asset_name("lc-1", "https://x/a.pdf") and a != asset_name("lc-1", "https://x/b.pdf")
     assert a.startswith("lc-1_") and a.endswith(".pdf")
     assert asset_of("lc-1", {"pdf": "u"}) == "lc-1.pdf" and asset_of("lc-1", {"asset": a}) == a
+    assert in_use({"lc-1": {"pdf": "u"}}, [{"pdfUrl": "https://x/gov-a.pdf"}]) == {"lc-1.pdf", "gov-a.pdf"}
     raw = [{"contentId": "1", "pdf": "old"}, {"contentId": "1", "pdf": "dup"}, {"contentId": "2", "pdf": "new"},
            {"contentId": "3", "pdf": "x"}]
     mirrored = {"lc-1": {"pdf": "old"}, "lc-2": {"pdf": "older"}}
@@ -93,7 +101,7 @@ def main():
     if prune and not dry:
         # Before uploading, so only files replaced in an earlier run go: phones on the index pushed
         # before this run still ask for the files this run replaces.
-        used = {asset_of(i, e) for i, e in mirrored.items()}
+        used = in_use(mirrored, json.loads(OFFICIAL.read_text()))
         assets = json.loads(gh("release", "view", TAG, "--json", "assets"))["assets"]
         for name in sorted(a["name"] for a in assets if a["name"] not in used):
             gh("release", "delete-asset", TAG, name, "--yes")
