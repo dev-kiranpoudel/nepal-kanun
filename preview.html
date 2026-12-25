@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!-- Check law texts in a browser before publishing.
+     Run from the repo root: python3 -m http.server 8767 --bind 127.0.0.1
+     Then open http://localhost:8767/preview.html
+     "App" shows the law in the real app: build it with scripts/web_preview.sh in the sambidhan repo. -->
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Law text preview</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#d8dade, #3a3d42); --accent: light-dark(#1b4f9c, #8db8f5); --warn: light-dark(#a33a00, #ffab7a); }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; font: 16px/1.7 system-ui, "Kohinoor Devanagari", sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  select, button { font: inherit; padding: 4px 10px; }
+  button[aria-pressed=false] { opacity: .6; }
+  select { flex: 1; min-width: 0; max-width: 560px; }
+  main { flex: 1; min-height: 0; display: flex; }
+  nav { width: 270px; overflow: auto; padding: 12px 16px; border-right: 1px solid var(--line); font-size: 14px; }
+  nav a { display: block; padding: 3px 0; color: var(--accent); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  nav a.part { font-weight: 600; margin-top: 10px; color: inherit; }
+  article { flex: 1; overflow: auto; padding: 8px 28px 60px; }
+  article > * { max-width: 720px; }
+  h2 { font-size: 21px; margin: 36px 0 8px; }
+  h3 { font-size: 17px; margin: 24px 0 4px; }
+  p { margin: 0; white-space: pre-line; }
+  iframe { flex: 1; min-width: 0; border: 0; border-left: 1px solid var(--line); }
+  #app { flex: 0 0 412px; }
+  .warn { color: var(--warn); }
+  .meta { font-size: 14px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 800px) { nav { display: none; } iframe { display: none; } article { padding: 8px 16px 60px; } }
+</style>
+</head>
+<body>
+<header>
+  <select id="law" aria-label="Law"></select>
+  <button id="lang"></button>
+  <button id="appToggle" aria-pressed="false">App</button>
+  <button id="pdfToggle" aria-pressed="true">PDF</button>
+  <a href="work/app/" target="_blank">Full app</a>
+  <span class="meta" id="meta"></span>
+</header>
+<main>
+  <nav id="toc" aria-label="Contents"></nav>
+  <article id="text"></article>
+  <iframe id="app" title="Law in the app" hidden></iframe>
+  <iframe id="pdf" title="Official PDF"></iframe>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text }, props);
+const getJson = async url => {
+  const r = await fetch(url, { cache: 'no-store' });
+  if (!r.ok) throw new Error(`HTTP ${r.status} for ${url}`);
+  return r.json();
+};
+let laws = [], law, data, nepali = true;
+
+function render() {
+  const pick = (ne, en) => (nepali || !en?.trim() ? ne : en);
+  $('lang').textContent = nepali ? 'English' : 'नेपाली';
+  $('text').replaceChildren(el('h1', pick(law.titleNe, law.titleEn)));
+  $('toc').replaceChildren();
+  const add = (tag, text, cls, id) => {
+    $('text').append(el(tag, text, { id }));
+    $('toc').append(el('a', text, { href: '#' + id, className: cls }));
+  };
+  let empty = 0;
+  data.homeList.forEach((h, i) => {
+    add('h2', [pick(h.title, h.englishTitle), pick(h.description, h.englishDescription)].filter(Boolean).join(' · '), 'part', `p${i}`);
+    data.detailList[i].list.forEach((s, j) => {
+      add('h3', pick(s.title, s.englishTitle), '', `p${i}s${j}`);
+      const body = pick(s.description, s.englishDescription);
+      if (!body.trim()) empty++;
+      $('text').append(body.trim() ? el('p', body) : el('p', 'No text in this section', { className: 'warn' }));
+    });
+  });
+  const sections = data.detailList.reduce((n, d) => n + d.list.length, 0);
+  const same = data.detailList.every(d => d.list.every(s => s.description === s.englishDescription));
+  $('meta').textContent = [`${data.homeList.length} parts, ${sections} entries`, empty && `${empty} empty`,
+    same && 'no English yet', law.amendedUpToBs && `amended to ${law.amendedUpToBs}`].filter(Boolean).join(' · ');
+}
+
+function showApp() {
+  const src = $('app').hidden ? 'about:blank' : `work/app/?law=${$('law').value}`;
+  if ($('app').getAttribute('src') !== src) $('app').src = src;
+}
+
+async function open(id) {
+  const next = laws.find(l => l.id === id) ?? laws[0];
+  $('law').value = next.id;
+  $('meta').textContent = 'Loading…';
+  showApp();
+  try {
+    const json = await getJson(next.textUrl ?? `data/${next.textPath}`);
+    if ($('law').value !== next.id) return; // another law was picked while this one loaded
+    // The app refuses a file that fails this check.
+    if (!json.homeList?.length || json.homeList.length !== json.detailList?.length) throw new Error('parts do not match, the app would not open this law');
+    [law, data] = [next, json];
+    render();
+    $('text').scrollTop = 0;
+  } catch (e) {
+    $('toc').replaceChildren();
+    $('text').replaceChildren(el('p', `${next.id}: ${e.message}`, { className: 'warn' }));
+    $('meta').textContent = '';
+  }
+  // GitHub's copy downloads instead of showing in a frame, so prefer the local one.
+  const local = `work/${next.id}/law.pdf`;
+  const has = (await fetch(local, { method: 'HEAD' })).ok;
+  if ($('law').value !== next.id) return;
+  if (has) { $('pdf').removeAttribute('srcdoc'); $('pdf').src = local; }
+  else $('pdf').srcdoc = `<p style="font:16px system-ui;padding:20px">No local PDF. <a target="_blank" href="${encodeURI(next.sourceUrl)}">Open the official page</a></p>`;
+}
+
+$('law').onchange = e => { history.replaceState(null, '', '?law=' + e.target.value); open(e.target.value); };
+$('lang').onclick = () => { nepali = !nepali; if (data) render(); };
+const toggle = (button, frame, then) => $(button).onclick = e => {
+  $(frame).hidden = !$(frame).hidden;
+  e.target.setAttribute('aria-pressed', !$(frame).hidden);
+  then?.();
+};
+toggle('pdfToggle', 'pdf');
+toggle('appToggle', 'app', showApp);
+
+getJson('data/index.json').then(index => {
+  laws = index.laws.filter(l => l.status === 'text' && (l.textUrl ?? l.textPath));
+  $('law').append(...laws.map(l => el('option', `${l.titleNe} (${l.id})`, { value: l.id })));
+  open(new URLSearchParams(location.search).get('law'));
+}).catch(e => $('text').append(el('p', e.message, { className: 'warn' })));
+</script>
+</body>
+</html>
