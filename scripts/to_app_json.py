@@ -16,6 +16,7 @@ behind an icon: {"text": the exact words, "kind": "added" | "changed" | "removed
 For removed words "text" ends with the dots that stand for them. "before" gives the words just before
 "text" where it occurs more than once. "title": true means the footnote is on the section's title,
 with "whole" for all of the section.
+work/<law-id>/notes.json, if it exists, maps a section number to its notes, for laws whose web.json has none.
 
 Usage: python3 scripts/to_app_json.py <law-id>
 """
@@ -59,7 +60,7 @@ def en_label(number):
     return number, ""
 
 
-def build(tree, fixes, en=None):
+def build(tree, fixes, en=None, notes=None):
     parts = []
 
     def section(n):
@@ -70,14 +71,15 @@ def build(tree, fixes, en=None):
             fix = {"text": fix}
         title, text = fix.get("title", title), fix.get("text", n["text"])
         out = {"title": f"{num}. {title}", "description": body(text)}
-        if n.get("notes"):
-            for note in n["notes"]:
+        sec_notes = n.get("notes") or (notes or {}).get(num)
+        if sec_notes:
+            for note in sec_notes:
                 source = out["title"] if note.get("title") else out["description"]
                 words = note.get("before", "") + note["text"]
                 assert not words or source.count(words) == 1, f"दफा {num}: note text must occur once: {words}"
                 assert note["kind"] != "removed" or note.get("whole") or words.endswith("."), f"दफा {num}: a removed note must end with the dots: {words}"
                 assert "to" not in note or note["to"] in source.split(words)[1], f"दफा {num}: \"to\" must come after the note text"
-            out["notes"] = n["notes"]
+            out["notes"] = sec_notes
         e = en and en["sections"].get(num)
         if e:
             from english_sources import en_num
@@ -151,7 +153,9 @@ def main():
     fixes = json.loads(fixes_file.read_text()) if fixes_file.exists() else {}
     en_file = work / "en.json"
     en = json.loads(en_file.read_text()) if en_file.exists() else None
-    out = build(tree, fixes, en)
+    notes_file = work / "notes.json"
+    notes = json.loads(notes_file.read_text()) if notes_file.exists() else None
+    out = build(tree, fixes, en, notes)
     nsec = sum(len(d["list"]) for d in out["detailList"])
     assert out["homeList"] and len(out["homeList"]) == len(out["detailList"]), "parts do not match"
     path = ROOT / "data" / "text" / f"{law_id}.json"
