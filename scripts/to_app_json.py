@@ -16,7 +16,7 @@ behind an icon: {"text": the exact words, "kind": "added" | "changed" | "removed
 For removed words "text" ends with the dots that stand for them. "before" gives the words just before
 "text" where it occurs more than once. "title": true means the footnote is on the section's title,
 with "whole" for all of the section.
-work/<law-id>/notes.json, if it exists, maps a section number to its notes, for laws whose web.json has none.
+work/<law-id>/notes.json, if it exists, maps a section number, or "अनुसूची-१", to its notes, for laws whose web.json has none.
 
 Usage: python3 scripts/to_app_json.py <law-id>
 """
@@ -63,6 +63,18 @@ def en_label(number):
 def build(tree, fixes, en=None, notes=None):
     parts = []
 
+    def add_notes(out, n, key):
+        found = n.get("notes") or (notes or {}).get(key)
+        if not found:
+            return
+        for note in found:
+            source = out["title"] if note.get("title") else out["description"]
+            words = note.get("before", "") + note["text"]
+            assert not words or source.count(words) == 1, f"{key}: note text must occur once: {words}"
+            assert note["kind"] != "removed" or note.get("whole") or words.endswith("."), f"{key}: a removed note must end with the dots: {words}"
+            assert "to" not in note or note["to"] in source.split(words)[1], f"{key}: \"to\" must come after the note text"
+        out["notes"] = found
+
     def section(n):
         m = SEC_TITLE.match(norm(n["title"]))
         num, title = m.group(1) + m.group(2), m.group(3).strip(" .:ः")
@@ -71,15 +83,7 @@ def build(tree, fixes, en=None, notes=None):
             fix = {"text": fix}
         title, text = fix.get("title", title), fix.get("text", n["text"])
         out = {"title": f"{num}. {title}", "description": body(text)}
-        sec_notes = n.get("notes") or (notes or {}).get(num)
-        if sec_notes:
-            for note in sec_notes:
-                source = out["title"] if note.get("title") else out["description"]
-                words = note.get("before", "") + note["text"]
-                assert not words or source.count(words) == 1, f"दफा {num}: note text must occur once: {words}"
-                assert note["kind"] != "removed" or note.get("whole") or words.endswith("."), f"दफा {num}: a removed note must end with the dots: {words}"
-                assert "to" not in note or note["to"] in source.split(words)[1], f"दफा {num}: \"to\" must come after the note text"
-            out["notes"] = sec_notes
+        add_notes(out, n, num)
         e = en and en["sections"].get(num)
         if e:
             from english_sources import en_num
@@ -107,6 +111,7 @@ def build(tree, fixes, en=None, notes=None):
             fix = fixes.get(norm(n["title"]).strip(), {})  # e.g. "प्रस्तावना": {"text": ...}
             text = fix if isinstance(fix, str) else fix.get("text", n["text"])
             sec = {"title": name or n["title"], "description": body(text)}
+            add_notes(sec, n, number)
             part = {"number": number, "name": name or n["title"], "sections": [sec]}
             if en and norm(n["title"]).startswith("प्रस्तावना") and en.get("preamble"):
                 part.update(numberEn="", nameEn="Preamble")
