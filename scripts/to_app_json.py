@@ -70,7 +70,8 @@ def build(tree, fixes, en=None, notes=None):
         for note in found:
             source = out["title"] if note.get("title") else out["description"]
             words = note.get("before", "") + note["text"]
-            assert not words or source.count(words) == 1, f"{key}: note text must occur once: {words}"
+            # The app takes the first match, so words that open the text may come again later.
+            assert source.startswith(words) or source.count(words) == 1, f"{key}: note text must occur once: {words}"
             assert note["kind"] != "removed" or note.get("whole") or words.endswith("."), f"{key}: a removed note must end with the dots: {words}"
             assert "to" not in note or note["to"] in source.split(words)[1], f"{key}: \"to\" must come after the note text"
         out["notes"] = found
